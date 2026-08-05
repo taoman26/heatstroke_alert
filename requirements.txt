@@ -1,1 +1,1 @@
-git+https://github.com/AmbientDataInc/ambient-python-lib.git
+requests

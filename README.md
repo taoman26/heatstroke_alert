@@ -1,11 +1,11 @@
 # 熱中症アラートシステム
 
-このプログラムは、Ambientから温度と湿度データを取得し、設定された閾値を超えた場合にAlexaを使って熱中症アラートを発話します。
+このプログラムは、ThingSpeakから温度と湿度データを取得し、設定された閾値を超えた場合にAlexaを使って熱中症アラートを発話します。
 
 ## 必要条件
 
 - Python 3.6以上
-- `ambient-python-lib`ライブラリ（GitHubリポジトリからインストール）
+- `requests`ライブラリ
 - `alexa-remote-control`が適切にセットアップされていること
 
 ## インストール方法
@@ -15,14 +15,6 @@
 ```bash
 pip install -r requirements.txt
 ```
-
-または直接GitHubからインストールする場合：
-
-```bash
-pip install git+https://github.com/AmbientDataInc/ambient-python-lib.git
-```
-
-注意: PyPIからのambient-python-libのインストールは現在正常に動作しない可能性があります。最新のバージョンはGitHubリポジトリから直接インストールすることをお勧めします。
 
 2. `alexa-remote-control`をセットアップします（まだの場合）：
 
@@ -36,14 +28,13 @@ cd alexa-remote-control
 
 `heatstrok_alert.py`ファイルを開き、以下の設定パラメータを編集してください：
 
-1. Ambient設定：
+1. ThingSpeak設定：
    ```python
-   AMBIENT_CHANNEL_ID = "あなたのチャネルID"
-   AMBIENT_WRITE_KEY = "あなたのライトキー"
-   AMBIENT_READ_KEY = "あなたのリードキー"
+   THINGSPEAK_CHANNEL_ID = "あなたのチャネルID"
+   THINGSPEAK_READ_API_KEY = "あなたのRead APIキー"
 
-   temperature = data[0].get('d1')  # データー1に温度を設定した場合はd1
-   humidity = data[0].get('d2')     # データー2に湿度を設定した場合d2
+   temperature = latest.get("field1")  # field1に温度を設定
+   humidity = latest.get("field3")     # field3に湿度を設定
    ```
 
 2. Alexa設定：
