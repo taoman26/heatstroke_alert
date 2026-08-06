@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 
-from ambient import Ambient
+import requests
 import json
 import subprocess
 import time
@@ -37,10 +37,10 @@ except Exception as e:
     logger = logging.getLogger("HeatstrokeAlert")
 
 # 設定パラメータ
-# Ambient設定
-AMBIENT_CHANNEL_ID = ""  # ここにあなたのAmbientのチャネルIDを設定
-AMBIENT_WRITE_KEY = ""   # ここにあなたのAmbientのライトキーを設定
-AMBIENT_READ_KEY = ""    # ここにあなたのAmbientのリードキーを設定
+# ThingSpeak設定
+THINGSPEAK_CHANNEL_ID = ""     # ここにあなたのThingSpeakのチャネルIDを設定
+THINGSPEAK_READ_API_KEY = ""   # ここにあなたのThingSpeakのRead APIキーを設定
+THINGSPEAK_BASE_URL = "https://api.thingspeak.com"
 
 # アラート閾値
 TEMPERATURE_THRESHOLD = 28.0  # 温度閾値（℃）
@@ -56,24 +56,36 @@ ALERT_INTERVAL = 1800  # 30分（秒単位）
 # 最後のアラート時間を保存するファイルパス
 LAST_ALERT_TIME_FILE = "/tmp/heatstroke_alert_last_time.txt"
 
-def get_ambient_data():
+def get_thingspeak_data():
     """
-    Ambientからデータを取得する関数（ambient-python-libを使用）
+    ThingSpeakからデータを取得する関数（REST APIを使用）
     """
     try:
-        # ambient-python-libを使用してデータを取得
-        ambient = Ambient(AMBIENT_CHANNEL_ID, AMBIENT_WRITE_KEY, AMBIENT_READ_KEY)
-        data = ambient.read(n=1)  # 最新の1件のデータを取得
-        
-        if data and len(data) > 0:
-            temperature = data[0].get('d1')  # d1が温度
-            humidity = data[0].get('d2')     # d2が湿度
-            return temperature, humidity
+        url = f"{THINGSPEAK_BASE_URL}/channels/{THINGSPEAK_CHANNEL_ID}/feeds.json"
+        params = {
+            "api_key": THINGSPEAK_READ_API_KEY,
+            "results": 1,
+        }
+        response = requests.get(url, params=params, timeout=10)
+        response.raise_for_status()
+        data = response.json()
+        feeds = data.get("feeds")
+
+        if feeds:
+            latest = feeds[-1]
+            temperature = latest.get("field1")  # field1が温度
+            humidity = latest.get("field3")     # field3が湿度
+
+            if temperature is None or humidity is None:
+                logger.error("ThingSpeakからのデータに温度または湿度が含まれていません")
+                return None, None
+
+            return float(temperature), float(humidity)
         else:
-            logger.error("Ambientからのデータが空です")
+            logger.error("ThingSpeakからのデータが空です")
     except Exception as e:
         logger.error(f"データ取得中にエラーが発生しました: {str(e)}")
-    
+
     return None, None
 
 def send_alexa_alert(temp, humidity):
@@ -113,7 +125,7 @@ def check_and_alert():
     """
     温度と湿度を確認し、閾値を超えていればアラートを送信
     """
-    temperature, humidity = get_ambient_data()
+    temperature, humidity = get_thingspeak_data()
     
     if temperature is None or humidity is None:
         logger.warning("温度または湿度データが取得できませんでした")
@@ -160,8 +172,8 @@ def main():
     logger.info("熱中症アラートプログラムを開始します")
     
     # 設定情報の確認
-    if not AMBIENT_CHANNEL_ID or not AMBIENT_READ_KEY:
-        logger.error("Ambient設定が不完全です。AMBIENT_CHANNEL_IDとAMBIENT_READ_KEYを設定してください。")
+    if not THINGSPEAK_CHANNEL_ID or not THINGSPEAK_READ_API_KEY:
+        logger.error("ThingSpeak設定が不完全です。THINGSPEAK_CHANNEL_IDとTHINGSPEAK_READ_API_KEYを設定してください。")
         return
     
     # 前回のアラート時間を確認

@@ -1,11 +1,11 @@
 # CO2アラートシステム
 
-このプログラムは、Ambientから二酸化炭素(CO2)濃度データを取得し、設定された閾値を超えた場合にAlexaを使って換気アラートを発話します。
+このプログラムは、ThingSpeakから二酸化炭素(CO2)濃度データを取得し、設定された閾値を超えた場合にAlexaを使って換気アラートを発話します。
 
 ## 必要条件
 
 - Python 3.6以上
-- `ambient-python-lib`ライブラリ（GitHubリポジトリからインストール）
+- `requests`ライブラリ
 - `alexa-remote-control`が適切にセットアップされていること
 
 ## インストール方法
@@ -13,7 +13,7 @@
 1. 必要なPythonパッケージをインストールします：
 
 ```bash
-pip install git+https://github.com/AmbientDataInc/ambient-python-lib.git
+pip install -r requirements.txt
 ```
 
 2. `alexa-remote-control`をセットアップします（まだの場合）：
@@ -28,13 +28,12 @@ cd alexa-remote-control
 
 `co2_alert.py`ファイルを開き、以下の設定パラメータを編集してください：
 
-1. Ambient設定：
+1. ThingSpeak設定：
    ```python
-   AMBIENT_CHANNEL_ID = "あなたのチャネルID"
-   AMBIENT_WRITE_KEY = "あなたのライトキー"
-   AMBIENT_READ_KEY = "あなたのリードキー"
+   THINGSPEAK_CHANNEL_ID = "あなたのチャネルID"
+   THINGSPEAK_READ_API_KEY = "あなたのRead APIキー"
 
-   co2 = data[0].get('d3')  # データー3にCO2濃度を設定した場合はd3
+   co2 = feeds[-1].get("field2")  # field2にCO2濃度を設定
    ```
 
 2. Alexa設定：
@@ -116,15 +115,15 @@ grep "co2_alert" /var/log/messages
 
 このエラーは通常、次の原因で発生します：
 
-1. **AMBIENT_CHANNEL_IDが未設定または不正**：
+1. **THINGSPEAK_CHANNEL_IDが未設定または不正**：
    - チャネルIDが正しく設定されていることを確認してください。
 
-2. **AMBIENT_READ_KEYが未設定または不正**：
-   - リードキーが正しく設定されていることを確認してください。
+2. **THINGSPEAK_READ_API_KEYが未設定または不正**：
+   - Read APIキーが正しく設定されていることを確認してください。
 
-3. **Ambientサーバーへの接続エラー**：
+3. **ThingSpeakサーバーへの接続エラー**：
    - インターネット接続が正常であることを確認してください。
-   - AmbientのAPIサービスが利用可能であることを確認してください。
+   - ThingSpeakのAPIサービスが利用可能であることを確認してください。
 
 設定を修正する方法：
 
@@ -133,8 +132,8 @@ grep "co2_alert" /var/log/messages
 nano co2_alert.py
 
 # 以下のパラメータを正しく設定
-# AMBIENT_CHANNEL_ID = "12345"  # 実際のチャネルID（数字）
-# AMBIENT_READ_KEY = "abcdef123456"    # 実際のリードキー
+# THINGSPEAK_CHANNEL_ID = "12345"          # 実際のチャネルID（数字）
+# THINGSPEAK_READ_API_KEY = "abcdef123456" # 実際のRead APIキー
 ```
 
 ### エラー: "alexa-remote-control.sh: command not found"

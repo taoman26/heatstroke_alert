@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 
-from ambient import Ambient
+import requests
 import json
 import subprocess
 import time
@@ -37,10 +37,10 @@ except Exception as e:
     logger = logging.getLogger("CO2Alert")
 
 # 設定パラメータ
-# Ambient設定
-AMBIENT_CHANNEL_ID = ""  # ここにあなたのAmbientのチャネルIDを設定
-AMBIENT_WRITE_KEY = ""   # ここにあなたのAmbientのライトキーを設定
-AMBIENT_READ_KEY = ""    # ここにあなたのAmbientのリードキーを設定
+# ThingSpeak設定
+THINGSPEAK_CHANNEL_ID = ""     # ここにあなたのThingSpeakのチャネルIDを設定
+THINGSPEAK_READ_API_KEY = ""   # ここにあなたのThingSpeakのRead APIキーを設定
+THINGSPEAK_BASE_URL = "https://api.thingspeak.com"
 
 # アラート閾値
 CO2_THRESHOLD = 1000.0  # CO2閾値（ppm）
@@ -55,34 +55,40 @@ ALERT_INTERVAL = 1800  # 30分（秒単位）
 # 最後のアラート時間を保存するファイルパス
 LAST_ALERT_TIME_FILE = "/tmp/co2_alert_last_time.txt"
 
-def get_ambient_data():
+def get_thingspeak_data():
     """
-    Ambientからデータを取得する関数（ambient-python-libを使用）
+    ThingSpeakからデータを取得する関数（REST APIを使用）
     """
     try:
         # 設定値の検証
-        if not AMBIENT_CHANNEL_ID or not AMBIENT_READ_KEY:
-            logger.error("AmbientのチャネルIDまたはリードキーが設定されていません")
+        if not THINGSPEAK_CHANNEL_ID or not THINGSPEAK_READ_API_KEY:
+            logger.error("ThingSpeakのチャネルIDまたはRead APIキーが設定されていません")
             return None
-            
-        # ambient-python-libを使用してデータを取得
-        ambient = Ambient(AMBIENT_CHANNEL_ID, AMBIENT_WRITE_KEY, AMBIENT_READ_KEY)
-        data = ambient.read(n=1)  # 最新の1件のデータを取得
-        
-        if data and len(data) > 0:
-            co2 = data[0].get('d3')  # d3がCO2濃度
-            
+
+        url = f"{THINGSPEAK_BASE_URL}/channels/{THINGSPEAK_CHANNEL_ID}/feeds.json"
+        params = {
+            "api_key": THINGSPEAK_READ_API_KEY,
+            "results": 1,
+        }
+        response = requests.get(url, params=params, timeout=10)
+        response.raise_for_status()
+        data = response.json()
+        feeds = data.get("feeds")
+
+        if feeds:
+            co2 = feeds[-1].get("field2")  # field2がCO2濃度
+
             # 数値であることを確認
             if co2 is None:
-                logger.error("AmbientからのデータでCO2濃度が取得できませんでした")
+                logger.error("ThingSpeakからのデータでCO2濃度が取得できませんでした")
                 return None
-                
+
             return float(co2)
         else:
-            logger.error("Ambientからのデータが空です")
+            logger.error("ThingSpeakからのデータが空です")
     except Exception as e:
         logger.error(f"データ取得中にエラーが発生しました: {str(e)}")
-    
+
     return None
 
 def send_alexa_alert(co2):
@@ -122,7 +128,7 @@ def check_and_alert():
     """
     CO2濃度を確認し、閾値を超えていればアラートを送信
     """
-    co2 = get_ambient_data()
+    co2 = get_thingspeak_data()
     
     if co2 is None:
         logger.warning("CO2濃度データが取得できませんでした")
@@ -168,8 +174,8 @@ def main():
     logger.info("CO2アラートプログラムを開始します")
     
     # 設定情報の確認
-    if not AMBIENT_CHANNEL_ID or not AMBIENT_READ_KEY:
-        logger.error("Ambient設定が不完全です。AMBIENT_CHANNEL_IDとAMBIENT_READ_KEYを設定してください。")
+    if not THINGSPEAK_CHANNEL_ID or not THINGSPEAK_READ_API_KEY:
+        logger.error("ThingSpeak設定が不完全です。THINGSPEAK_CHANNEL_IDとTHINGSPEAK_READ_API_KEYを設定してください。")
         return
     
     # 前回のアラート時間を確認
