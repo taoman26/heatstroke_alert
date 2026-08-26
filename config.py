@@ -2,6 +2,12 @@
 
 # heatstrok_alert.py / co2_alert.py / rain_cloud_alert.py が共通で読み込む設定ファイル
 
+# --- アラート有効化設定（run_alerts.sh で使用） ---
+# Falseにすると、run_alerts.sh実行時にそのアラートプログラムはスキップされる
+ENABLE_HEATSTROKE_ALERT = True
+ENABLE_CO2_ALERT = True
+ENABLE_RAIN_CLOUD_ALERT = True
+
 # --- ThingSpeak設定（heatstrok_alert.py, co2_alert.py で使用） ---
 THINGSPEAK_CHANNEL_ID = ""     # ここにあなたのThingSpeakのチャネルIDを設定
 THINGSPEAK_READ_API_KEY = ""   # ここにあなたのThingSpeakのRead APIキーを設定

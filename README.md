@@ -40,6 +40,11 @@ cd alexa-remote-control
 3プログラムの設定はすべて `config.py` に集約されています。各プログラムはこのファイルを共通で読み込むため、設定はここを1箇所編集するだけで済みます。
 
 ```python
+# アラート有効化設定（run_alerts.sh で使用）
+ENABLE_HEATSTROKE_ALERT = True
+ENABLE_CO2_ALERT = True
+ENABLE_RAIN_CLOUD_ALERT = True
+
 # ThingSpeak設定（heatstrok_alert.py, co2_alert.py で使用）
 THINGSPEAK_CHANNEL_ID = ""     # あなたのThingSpeakのチャネルID
 THINGSPEAK_READ_API_KEY = ""   # あなたのThingSpeakのRead APIキー
@@ -65,6 +70,8 @@ ALEXA_CONTROL_PATH = "/path/to/alexa_remote_control.sh"  # alexa_remote_control.
 ```
 
 `heatstrok_alert.py`のThingSpeak連携では`field1`が温度、`field3`が湿度、`co2_alert.py`では`field2`がCO2濃度として読み込まれます（フィールド番号を変更したい場合は各プログラム内の`get_thingspeak_data()`を編集してください）。
+
+`ENABLE_HEATSTROKE_ALERT`・`ENABLE_CO2_ALERT`・`ENABLE_RAIN_CLOUD_ALERT`は、`run_alerts.sh`実行時にそのアラートプログラムを実行するかどうかを切り替えるフラグです。`False`にすると、`run_alerts.sh`はそのプログラムの実行をスキップします（各プログラムを`python3`で直接実行した場合はこのフラグの影響を受けません）。
 
 ## 各プログラムの説明
 
@@ -134,8 +141,9 @@ python3 rain_cloud_alert.py
 ```
 
 - `rain_cloud_alert.py` → `heatstrok_alert.py` → `co2_alert.py` の順に同期（逐次）実行します。
+- `config.py`の`ENABLE_HEATSTROKE_ALERT`・`ENABLE_CO2_ALERT`・`ENABLE_RAIN_CLOUD_ALERT`が`False`のプログラムは実行をスキップします。
 - 3プログラム分の標準出力・標準エラー出力をまとめて `/tmp/alert.log` に書き込みます。**実行するたびにファイルを上書き**するため、常に最新の実行結果のみが残ります。
-- 各プログラムの出力は `--- rain_cloud_alert.py ---` のような区切り行で見分けられます。
+- 各プログラムの出力は `--- rain_cloud_alert.py ---` のような区切り行で見分けられ、スキップされたプログラムは `--- co2_alert.py (ENABLE_CO2_ALERT=Falseのためスキップ) ---` のように出力されます。
 - 途中の1プログラムが失敗（異常終了）しても、後続のプログラムは実行されます。
 
 定期的に実行させたい場合は、個別のプログラムではなく`run_alerts.sh`をcronに登録してください：
