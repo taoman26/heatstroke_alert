@@ -9,6 +9,18 @@ import logging.handlers
 import os
 from datetime import datetime
 
+from config import (
+    THINGSPEAK_CHANNEL_ID,
+    THINGSPEAK_READ_API_KEY,
+    THINGSPEAK_BASE_URL,
+    TEMPERATURE_THRESHOLD,
+    HUMIDITY_THRESHOLD,
+    HEATSTROKE_LAST_ALERT_TIME_FILE as LAST_ALERT_TIME_FILE,
+    ALERT_INTERVAL,
+    ALEXA_DEVICE_NAME,
+    ALEXA_CONTROL_PATH,
+)
+
 # ログ設定
 try:
     # syslogハンドラーを使用してシステムログに出力
@@ -35,26 +47,6 @@ except Exception as e:
         format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
     )
     logger = logging.getLogger("HeatstrokeAlert")
-
-# 設定パラメータ
-# ThingSpeak設定
-THINGSPEAK_CHANNEL_ID = ""     # ここにあなたのThingSpeakのチャネルIDを設定
-THINGSPEAK_READ_API_KEY = ""   # ここにあなたのThingSpeakのRead APIキーを設定
-THINGSPEAK_BASE_URL = "https://api.thingspeak.com"
-
-# アラート閾値
-TEMPERATURE_THRESHOLD = 28.0  # 温度閾値（℃）
-HUMIDITY_THRESHOLD = 60.0     # 湿度閾値（%）
-
-# Alexa設定
-ALEXA_DEVICE_NAME = "リビングルーム"  # Alexaデバイス名を設定（例：リビングルーム）
-ALEXA_CONTROL_PATH = "/path/to/alexa_remote_control.sh"  # alexa_remote_control.shのフルパス
-
-# アラート間隔（秒）- 同じアラートを繰り返し送信しないための間隔
-ALERT_INTERVAL = 1800  # 30分（秒単位）
-
-# 最後のアラート時間を保存するファイルパス
-LAST_ALERT_TIME_FILE = "/tmp/heatstroke_alert_last_time.txt"
 
 def get_thingspeak_data():
     """

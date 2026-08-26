@@ -5,6 +5,15 @@ import logging
 import logging.handlers
 import subprocess
 
+from config import (
+    YOLP_BASE_URL,
+    LATITUDE,
+    LONGITUDE,
+    YOLP_APPID,
+    ALEXA_DEVICE_NAME,
+    ALEXA_CONTROL_PATH,
+)
+
 # ログ設定
 try:
     # syslogハンドラーを使用してシステムログに出力
@@ -31,18 +40,6 @@ except Exception as e:
         format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
     )
     logger = logging.getLogger("RainCloudAlert")
-
-# 設定パラメータ
-# Yahoo! YOLP 気象情報API設定
-YOLP_BASE_URL = "https://map.yahooapis.jp/weather/V1/place"
-LATITUDE = 35.681236   # ここに監視したい地点の緯度を設定（ダミー値: 東京駅）
-LONGITUDE = 139.767125  # ここに監視したい地点の経度を設定（ダミー値: 東京駅）
-YOLP_APPID = "YOUR_APPID"      # ここにあなたのYahoo!デベロッパーネットワークのappidを設定
-
-# Alexa設定
-ALEXA_DEVICE_NAME = "リビングルーム"  # Alexaデバイス名を設定（例：リビングルーム）
-ALEXA_CONTROL_PATH = "/path/to/alexa_remote_control.sh"  # alexa_remote_control.shのフルパス
-
 
 def get_rainfall():
     """
