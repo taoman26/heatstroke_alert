@@ -39,7 +39,7 @@ cd alexa-remote-control
 2. Alexa設定：
    ```python
    ALEXA_DEVICE_NAME = "あなたのAlexaデバイス名"  # 例："リビングルーム"
-   ALEXA_CONTROL_PATH = "/path/to/alexa-remote-control.sh"  # alexa-remote-control.shのフルパス
+   ALEXA_CONTROL_PATH = "/path/to/alexa_remote_control.sh"  # alexa_remote_control.shのフルパス
    ```
 
 3. アラート閾値（必要に応じて変更）：
@@ -104,9 +104,9 @@ grep "co2_alert" /var/log/messages
 
 ## alexa-remote-controlについて
 
-- このプログラムでは `alexa-remote-control.sh` スクリプトを使用します。
+- このプログラムでは `alexa_remote_control.sh` スクリプトを使用します。
 - 環境によってパスが異なるため、`ALEXA_CONTROL_PATH` 変数にフルパスを設定する必要があります。
-- 例: `/home/username/alexa-remote-control/alexa-remote-control.sh`
+- 例: `/home/username/alexa-remote-control/alexa_remote_control.sh`
 - alexa-remote-controlが正しく設定されていないと、Alexaでのアナウンスが失敗します。
 
 ## トラブルシューティング
@@ -136,15 +136,15 @@ nano co2_alert.py
 # THINGSPEAK_READ_API_KEY = "abcdef123456" # 実際のRead APIキー
 ```
 
-### エラー: "alexa-remote-control.sh: command not found"
+### エラー: "alexa_remote_control.sh: command not found"
 
 このエラーはalexa-remote-controlのパスが正しく設定されていない場合に発生します：
 
-1. alexa-remote-control.shのフルパスを確認：
+1. alexa_remote_control.shのフルパスを確認：
    ```bash
-   which alexa-remote-control.sh
+   which alexa_remote_control.sh
    # または
-   find / -name "alexa-remote-control.sh" 2>/dev/null
+   find / -name "alexa_remote_control.sh" 2>/dev/null
    ```
 
 2. 見つかったパスで`ALEXA_CONTROL_PATH`を設定してください。

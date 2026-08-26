@@ -48,7 +48,7 @@ HUMIDITY_THRESHOLD = 60.0     # 湿度閾値（%）
 
 # Alexa設定
 ALEXA_DEVICE_NAME = "リビングルーム"  # Alexaデバイス名を設定（例：リビングルーム）
-ALEXA_CONTROL_PATH = "/path/to/alexa-remote-control.sh"  # alexa-remote-control.shのフルパス
+ALEXA_CONTROL_PATH = "/path/to/alexa_remote_control.sh"  # alexa_remote_control.shのフルパス
 
 # アラート間隔（秒）- 同じアラートを繰り返し送信しないための間隔
 ALERT_INTERVAL = 1800  # 30分（秒単位）

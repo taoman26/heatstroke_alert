@@ -41,7 +41,7 @@ YOLP_APPID = "YOUR_APPID"      # ここにあなたのYahoo!デベロッパー�
 
 # Alexa設定
 ALEXA_DEVICE_NAME = "リビングルーム"  # Alexaデバイス名を設定（例：リビングルーム）
-ALEXA_CONTROL_PATH = "/path/to/alexa-remote-control.sh"  # alexa-remote-control.shのフルパス
+ALEXA_CONTROL_PATH = "/path/to/alexa_remote_control.sh"  # alexa_remote_control.shのフルパス
 
 
 def get_rainfall():

@@ -43,7 +43,7 @@ cd alexa-remote-control
 2. Alexa設定：
    ```python
    ALEXA_DEVICE_NAME = "あなたのAlexaデバイス名"  # 例："リビングルーム"
-   ALEXA_CONTROL_PATH = "/path/to/alexa-remote-control.sh"  # alexa-remote-control.shのフルパス
+   ALEXA_CONTROL_PATH = "/path/to/alexa_remote_control.sh"  # alexa_remote_control.shのフルパス
    ```
 
 ## 判定ロジック
@@ -110,7 +110,7 @@ grep "rain_cloud_alert" /var/log/messages
 
 ## alexa-remote-controlについて
 
-- このプログラムでは `alexa-remote-control.sh` スクリプトを使用します。
+- このプログラムでは `alexa_remote_control.sh` スクリプトを使用します。
 - 環境によってパスが異なるため、`ALEXA_CONTROL_PATH` 変数にフルパスを設定する必要があります。
-- 例: `/home/username/alexa-remote-control/alexa-remote-control.sh`
+- 例: `/home/username/alexa-remote-control/alexa_remote_control.sh`
 - alexa-remote-controlが正しく設定されていないと、Alexaでのアナウンスが失敗します。
